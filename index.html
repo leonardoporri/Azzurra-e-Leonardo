@@ -11,12 +11,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stile del sito (generato da Tailwind, vedi README) -->
-  <link rel="stylesheet" href="styles.css?v=3"><!-- cambiare ?v= a ogni modifica di styles.css -->
+  <link rel="stylesheet" href="styles.css?v=4"><!-- cambiare ?v= a ogni modifica di styles.css -->
 
   <!-- Iconcina della scheda del browser e della schermata Home del telefono -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#5e8760">
+  <!-- Anteprima del link (WhatsApp, Telegram, Facebook...) -->
+  <meta name="description" content="Sabato 10 aprile 2027 a Latina: programma, luoghi, food truck e conferma presenza.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:url" content="https://leonardoporri.github.io/Azzurra-e-Leonardo/">
+  <meta property="og:title" content="Azzurra &amp; Leonardo — 10 aprile 2027">
+  <meta property="og:description" content="Sabato 10 aprile 2027 a Latina: programma, luoghi, food truck e conferma presenza.">
+  <meta property="og:image" content="https://leonardoporri.github.io/Azzurra-e-Leonardo/anteprima.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Azzurra &amp; Leonardo tra le querce, con il food truck e la band">
+  <meta name="twitter:card" content="summary_large_image">
 
   <style>
     body {
@@ -1098,22 +1110,22 @@
             <p class="text-sm text-legno/75 mb-6">Tocca un food truck per scoprire cosa potrai gustare all'ombra delle querce:</p>
 
             <!-- 4 Pulsanti Omogenei con Animazioni (2 per riga sul telefono) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6" id="truck-tabs">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 sm:gap-3 mb-6" id="truck-tabs">
               <button data-truck="stravizio" class="truck-tab-btn active-truck-tab py-2.5 px-3 rounded-2xl text-xs font-semibold border border-salvia-300 bg-salvia-500 text-white transition flex items-center justify-center gap-1.5 shadow-xs">
                 <span class="truck-tab-icon text-sm">🍟</span>
-                <span class="truck-tab-label truncate">Stravizio</span>
+                <span class="truck-tab-label leading-tight text-center">Stravizio</span>
               </button>
               <button data-truck="gastronomade" class="truck-tab-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-salvia-200 bg-white text-legno hover:bg-salvia-50 transition flex items-center justify-center gap-1.5 shadow-xs">
                 <span class="truck-tab-icon text-sm">🍝</span>
-                <span class="truck-tab-label truncate">Gastronomade</span>
+                <span class="truck-tab-label leading-tight text-center">Gastronomade</span>
               </button>
               <button data-truck="gingiro" class="truck-tab-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-salvia-200 bg-white text-legno hover:bg-salvia-50 transition flex items-center justify-center gap-1.5 shadow-xs">
                 <span class="truck-tab-icon text-sm">🥟</span>
-                <span class="truck-tab-label truncate">Gingiro</span>
+                <span class="truck-tab-label leading-tight text-center">Gingiro</span>
               </button>
               <button data-truck="crepes" class="truck-tab-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-salvia-200 bg-white text-legno hover:bg-salvia-50 transition flex items-center justify-center gap-1.5 shadow-xs">
                 <span class="truck-tab-icon text-sm">🥞</span>
-                <span class="truck-tab-label truncate">Crepes da Pietro</span>
+                <span class="truck-tab-label leading-tight text-center">Crepes da Pietro</span>
               </button>
             </div>
 
@@ -1179,7 +1191,7 @@
 
             <!-- Box Votazione Canzone per la Live Band (voti anonimi salvati nel foglio Google) -->
             <div class="bg-cipria-50/80 p-5 rounded-2xl border border-cipria-200">
-              <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h4 class="font-serif text-lg text-legno font-bold flex items-center gap-1.5">
                   <span>🎶</span> Scegli la Canzone della Festa
                 </h4>
@@ -1494,7 +1506,7 @@
           
           <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-bold text-salvia-800 uppercase tracking-wider">Anteprima Armonia Cromatica</span>
-            <span id="selected-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-salvia-200 text-salvia-800">
+            <span id="selected-count-badge" class="whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold bg-salvia-200 text-salvia-800">
               0 colori selezionati
             </span>
           </div>
@@ -1606,9 +1618,10 @@
         <div id="rsvp-extra-options" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-legno uppercase tracking-wider mb-1.5" for="guests">Numero Totale Partecipanti (incluso te)</label>
-            <select name="Numero_Ospiti" id="guests" class="w-full px-4 py-3 rounded-xl border border-salvia-300 focus:outline-none focus:ring-2 focus:ring-salvia-400 bg-avorio/50 text-sm">
+            <select name="Numero_Ospiti" id="guests" required class="w-full px-4 py-3 rounded-xl border border-salvia-300 focus:outline-none focus:ring-2 focus:ring-salvia-400 bg-avorio/50 text-sm">
+              <option value="" disabled selected>Scegli quante persone…</option>
               <option value="1 persona">1 persona</option>
-              <option value="2 persone" selected>2 persone</option>
+              <option value="2 persone">2 persone</option>
               <option value="3 persone">3 persone</option>
               <option value="4 persone">4 persone</option>
               <option value="5 o più persone">5 o più persone</option>
@@ -1620,7 +1633,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-legno uppercase tracking-wider mb-1.5" for="diet">Esigenze alimentari, allergie o intolleranze</label>
-            <input type="text" name="Esigenze_Alimentari" id="diet" placeholder="Es. Vegetariano, bambino, celiachia, allergia alle noci..." class="w-full px-4 py-3 rounded-xl border border-salvia-300 focus:outline-none focus:ring-2 focus:ring-salvia-400 bg-avorio/50 text-sm">
+            <input type="text" name="Esigenze_Alimentari" id="diet" placeholder="Es. Vegetariano, celiachia, allergie..." class="w-full px-4 py-3 rounded-xl border border-salvia-300 focus:outline-none focus:ring-2 focus:ring-salvia-400 bg-avorio/50 text-sm">
             <span class="block text-[11px] text-legno/60 mt-1 italic">
               Indicare qui se si desidera la pasta al pomodoro o burro e parmigiano per vegetariani o per i più piccoli.
             </span>
@@ -4807,7 +4820,7 @@
   </script>
   <!-- Animazione di apertura (aeroplanino), solo alla prima visita -->
   <!-- il numero dopo ?v= va cambiato a ogni modifica di intro.js, cosi' i telefoni non usano la copia vecchia -->
-  <script src="manichini.js?v=4" defer></script>
+  <script src="manichini.js?v=5" defer></script>
   <script src="intro.js?v=6" onerror="window.togliCopertura &amp;&amp; window.togliCopertura()"></script>
 </body>
 </html>

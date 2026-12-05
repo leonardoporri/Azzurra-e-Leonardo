@@ -261,7 +261,7 @@
   #mk-box .mk-hint span{display:inline-block;padding:4px 10px;border-radius:999px;border:1px dashed currentColor}
   #mk-pers{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,33,24,.45);opacity:0;pointer-events:none;transition:opacity .25s}
   #mk-pers.aperto{opacity:1;pointer-events:auto}
-  #mk-pers .mk-foglio{width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px 18px;background-color:#fbf7ee;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(30px);transition:transform .3s}
+  #mk-pers .mk-foglio{width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:14px 16px 18px;background-color:#fbf7ee;box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(30px);transition:transform .3s}
   #mk-pers.aperto .mk-foglio{transform:none}
   body.night-mode #mk-pers .mk-foglio{background:#13241a}
   #mk-pers .mk-testa{display:flex;align-items:center;justify-content:space-between}
@@ -269,6 +269,8 @@
   #mk-pers .mk-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(74,59,44,.25);background:transparent;color:var(--ink);font-size:18px;line-height:1}
   #mk-pers .mk-grande{display:flex;justify-content:center;margin:2px 0 8px;border-radius:16px;background:linear-gradient(180deg,rgba(157,191,158,.08),rgba(157,191,158,.25))}
   #mk-pers .mk-grande svg{height:250px;width:auto;display:block}
+  @media (max-height:760px){#mk-pers .mk-grande svg{height:180px}}
+  @media (max-height:620px){#mk-pers .mk-grande svg{height:130px}}
   #mk-pers .mk-pezzi{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
   #mk-pers .mk-pezzo{font:600 12px 'Plus Jakarta Sans',sans-serif;padding:7px 12px;border-radius:999px;border:1px solid rgba(74,59,44,.25);background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
   #mk-pers .mk-pezzo i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:inline-block}
