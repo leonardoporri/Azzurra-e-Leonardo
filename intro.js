@@ -1,6 +1,7 @@
 /* ANIMAZIONE DI APERTURA: l'aeroplanino di carta scende da sopra le nuvole,
    il sito si avvicina, l'aereo fa il giro della morte intorno ai nomi ed esce
-   dal bordo destro; poi parte la pioggia di petali.
+   si incastra tra le foglie della quercia di destra (dove resta, e si puo'
+   toccare: caccia al tesoro); poi parte la pioggia di petali.
    Regole: parte a ogni apertura e a ogni ricarica, si salta con un tocco o
    con Esc, non parte con "riduci movimento". Se si arriva da un link a una
    sezione (#...), alla fine porta a quella sezione.
@@ -124,6 +125,9 @@
 
     // ---- il volo: una linea disegnata a punti, che finisce fuori dal bordo destro ----
     const tx = target.x, ty = target.y, EXIT = { x: W + 140, y: target.top - 6 };
+    // Finale: l'aereo si infila tra le foglie della quercia di destra e ci resta
+    // incastrato (poi lo sostituisce quello vero del sito, che si puo' toccare)
+    const STUCK = window.aereoAlbero ? window.aereoAlbero.punto() : null;
     const pts = [];
     const add = (x, y) => pts.push({ x, y });
     const bz = (a, b, c, d, n) => { for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; add(u*u*u*a.x + 3*u*u*t*b.x + 3*u*t*t*c.x + t*t*t*d.x, u*u*u*a.y + 3*u*u*t*b.y + 3*u*t*t*c.y + t*t*t*d.y); } };
@@ -137,7 +141,10 @@
       const start = { x: cx, y: cy + R };
       bz({ x: -W * .2, y: H * .05 }, { x: W * .2, y: H * .1 }, { x: cx - W * .45, y: start.y }, start, 100);
       for (let i = 1; i <= 160; i++) { const th = Math.PI / 2 - (i / 160) * Math.PI * 2; add(cx + RX * Math.cos(th), cy + R * Math.sin(th)); }
-      bz(start, { x: start.x + W * .25, y: start.y }, { x: W * .8, y: EXIT.y + 6 }, EXIT, 80);
+      if (STUCK) {
+        const k = Math.min(W * .3, 160), a = STUCK.ang * Math.PI / 180;
+        bz(start, { x: start.x + W * .25, y: start.y }, { x: STUCK.x - Math.cos(a) * k, y: STUCK.y - Math.sin(a) * k }, STUCK, 80);
+      } else bz(start, { x: start.x + W * .25, y: start.y }, { x: W * .8, y: EXIT.y + 6 }, EXIT, 80);
       profile = t => t - .12 * Math.sin(2 * Math.PI * t) / (2 * Math.PI);
       T_FLY = 3300;
     }
@@ -209,8 +216,9 @@
       bank += (clamp(turn * 1.2, -50, 50) - bank) * (1 - Math.pow(.85, dt / 16.7));   // si inclina in virata
       const size = lerp(5.2, 1.1, easeOut(clamp(tp / .7, 0, 1))); // grande vicino a noi, piccolo sul sito
       plane.style.transform = `translate(${p.x - 24}px,${p.y - 16}px) rotate(${angU}deg) scale(${size}) scaleY(${Math.cos(bank * Math.PI / 180).toFixed(3)})`;
-      // uscito dal bordo destro: sparisce, e partono i petali del sito
-      if (tp >= 1 || (tp > .6 && p.x - 24 * size > W + 4)) {
+      // uscito dal bordo destro (o incastrato nell'albero): finisce, e partono i petali del sito
+      if (tp >= 1 || (!STUCK && tp > .6 && p.x - 24 * size > W + 4)) {
+        if (STUCK) plane.style.visibility = 'hidden'; // al suo posto compare quello vero (in done)
         done(300);
         if (target.el) setTimeout(() => target.el.dispatchEvent(new MouseEvent('click', { bubbles: true })), 120);
         return;
@@ -235,6 +243,7 @@
       if (finished) return; finished = true; cancel();
       if (window.togliCopertura) window.togliCopertura();
       setSiteZoom(1);
+      if (window.aereoAlbero) window.aereoAlbero.mostra(); // anche se l'animazione viene saltata
       const end = () => { st.ov.remove(); if (opts.onEnd) opts.onEnd('fine'); };
       if (!fade) return end();
       st.ov.style.pointerEvents = 'none';
