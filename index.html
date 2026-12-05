@@ -4969,7 +4969,10 @@
           for (const y of YS) for (const x of XS) {
             const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
             const s = pt.matrixTransform(m);
-            const ok = s.x <= window.innerWidth - 38 && s.y >= minY;
+            // conta la posizione come a pagina in cima: se il telefono ricalcola
+            // mentre si è scesi (la barra del browser che appare e sparisce
+            // cambia l'altezza dello schermo) l'aereo resta dov'era
+            const ok = s.x <= window.innerWidth - 38 && s.y + window.scrollY >= minY;
             const cand = { x: s.x, y: s.y, ang: ANG, scala: SCALA, sx: x, sy: y };
             if (ok) return cand;
             // sui telefoni stretti (320-360 px) nessun punto entra: si tiene
