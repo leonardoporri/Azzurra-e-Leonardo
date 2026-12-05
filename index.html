@@ -319,6 +319,15 @@
     #paper-plane.catchable { pointer-events: auto; cursor: pointer; }
     #paper-plane.catchable::before { content: ""; position: absolute; inset: -22px; border-radius: 50%; }
     @media (pointer: coarse) { #paper-plane.catchable::before { inset: -34px; } }
+    #paper-plane svg { transform-origin: 50% 50%; }
+    .treasure-voci { margin-top: 1rem; text-align: left; }
+    .treasure-voce { padding: .75rem 0; border-top: 1px solid rgba(186, 115, 95, .25); }
+    .treasure-voce-titolo { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; color: #4a3b2c; margin-bottom: .15rem; }
+    .treasure-voce-testo { font-size: .85rem; line-height: 1.55; color: rgba(74, 59, 44, .8); }
+    .treasure-foot { margin-top: .9rem; font-size: .7rem; line-height: 1.45; color: rgba(74, 59, 44, .6); }
+    body.night-mode .treasure-voce-titolo { color: #f3e9dc; }
+    body.night-mode .treasure-voce-testo, body.night-mode .treasure-foot { color: rgba(243, 233, 220, .75); }
+    body.night-mode .treasure-voce { border-top-color: rgba(243, 184, 170, .25); }
     #treasure-pill { position: fixed; left: 12px; bottom: 12px; z-index: 44; }
     #treasure-note-backdrop { position: fixed; inset: 0; z-index: 60; }
     body.night-mode #treasure-card { background-color: #0f2418 !important; }
@@ -4600,7 +4609,12 @@
         titolo: 'Sei un vero esploratore del bosco! 🌳',
         testo: 'Hai trovato tutte le sorprese. Ci vediamo il 10 aprile, sotto le querce!'
       },
-      progresso: 'Caccia al tesoro'
+      progresso: 'Caccia al tesoro',
+      // Riga piccola in fondo a ogni biglietto: spiega come rileggerlo
+      rileggi: 'Puoi rileggere i biglietti quando vuoi toccando il contatore in basso a sinistra.',
+      // Elenco che si apre toccando il contatore
+      diarioTitolo: 'I biglietti che hai trovato',
+      diarioVuoto: 'Qui potrai rileggere i biglietti che trovi.'
     };
 
     (function treasureHunt() {
@@ -4632,7 +4646,9 @@
       }
 
       // --- Biglietto (finestrella con il messaggio) ---
-      function showNote(title, text, hint) {
+      // voci (facoltativo): elenco di biglietti già trovati, per rileggerli
+      // foot (facoltativo): riga piccola in fondo
+      function showNote(title, text, hint, voci, foot) {
         const old = document.getElementById('treasure-note-backdrop');
         if (old) old.remove();
         const back = document.createElement('div');
@@ -4644,6 +4660,9 @@
         card.setAttribute('aria-modal', 'true');
         card.setAttribute('aria-label', title);
         card.className = 'relative w-full max-w-sm bg-avorio rounded-3xl border border-cipria-200 shadow-2xl p-6 text-center';
+        card.style.maxHeight = '85vh';
+        card.style.maxHeight = '85dvh';
+        card.style.overflowY = 'auto';
         const h = document.createElement('h3');
         h.className = 'font-serif text-2xl text-legno mb-2';
         h.textContent = title;
@@ -4651,6 +4670,29 @@
         t.className = 'text-sm text-legno/80 leading-relaxed';
         t.textContent = text;
         card.append(h, t);
+        if (voci) {
+          const box = document.createElement('div');
+          box.className = 'treasure-voci';
+          if (!voci.length) {
+            const v = document.createElement('p');
+            v.className = 'treasure-voce-testo';
+            v.textContent = TESTI_SORPRESE.diarioVuoto;
+            box.appendChild(v);
+          }
+          voci.forEach(vo => {
+            const art = document.createElement('div');
+            art.className = 'treasure-voce';
+            const vt = document.createElement('p');
+            vt.className = 'treasure-voce-titolo';
+            vt.textContent = vo.titolo;
+            const vx = document.createElement('p');
+            vx.className = 'treasure-voce-testo';
+            vx.textContent = vo.testo;
+            art.append(vt, vx);
+            box.appendChild(art);
+          });
+          card.appendChild(box);
+        }
         if (hint) {
           const hi = document.createElement('p');
           hi.className = 'mt-4 p-3 rounded-2xl bg-salvia-100 text-xs text-salvia-800 leading-relaxed';
@@ -4662,6 +4704,12 @@
         btn.className = 'mt-5 px-6 py-2 bg-salvia-500 hover:bg-salvia-600 text-white text-sm font-semibold rounded-full';
         btn.textContent = 'Chiudi';
         card.appendChild(btn);
+        if (foot) {
+          const ft = document.createElement('p');
+          ft.className = 'treasure-foot';
+          ft.textContent = foot;
+          card.appendChild(ft);
+        }
         back.appendChild(card);
         const close = () => { back.remove(); document.removeEventListener('keydown', onKey); };
         const onKey = (e) => { if (e.key === 'Escape') close(); };
@@ -4686,17 +4734,17 @@
         if (allDone && !state.finale) {
           state.finale = true;
           save();
-          showNote(msg.titolo, msg.testo, '');
+          showNote(msg.titolo, msg.testo, '', null, TESTI_SORPRESE.rileggi);
           // il finale arriva appena si chiude il primo biglietto
           const wait = setInterval(() => {
             if (!document.getElementById('treasure-note-backdrop')) {
               clearInterval(wait);
-              showNote(TESTI_SORPRESE.finale.titolo, TESTI_SORPRESE.finale.testo, '');
+              showNote(TESTI_SORPRESE.finale.titolo, TESTI_SORPRESE.finale.testo, '', null, TESTI_SORPRESE.rileggi);
               if (typeof petalRain === 'function') petalRain(null);
             }
           }, 300);
         } else {
-          showNote(msg.titolo, msg.testo, nextHint());
+          showNote(msg.titolo, msg.testo, nextHint(), null, TESTI_SORPRESE.rileggi);
         }
         renderPill();
       }
@@ -4706,7 +4754,7 @@
       pill.type = 'button';
       pill.id = 'treasure-pill';
       pill.className = 'hidden items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur border border-salvia-200 shadow-soft text-[11px] font-semibold text-legno';
-      pill.setAttribute('aria-label', TESTI_SORPRESE.progresso);
+      pill.setAttribute('aria-label', TESTI_SORPRESE.progresso + ': tocca per rileggere i biglietti trovati');
       document.body.appendChild(pill);
       function renderPill() {
         if (!started()) return;
@@ -4717,13 +4765,19 @@
         const a = `✉️ ${state.aereo ? '1' : '0'}/1`;
         pill.textContent = state.finale ? `🌳 ${c} · ${l} · ${a}` : `${c} · ${l} · ${a}`;
       }
+      // Toccando il contatore si apre l'elenco dei biglietti già trovati,
+      // così chi ne chiude uno per sbaglio può rileggerlo
+      function bigliettiTrovati() {
+        const voci = [];
+        ['aereo', 'cuori', 'lucciole'].forEach(egg => {
+          if (done[egg]()) voci.push(TESTI_SORPRESE[egg]);
+        });
+        if (state.finale) voci.push(TESTI_SORPRESE.finale);
+        return voci;
+      }
       pill.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (state.finale) {
-          showNote(TESTI_SORPRESE.finale.titolo, TESTI_SORPRESE.finale.testo, '');
-        } else {
-          showNote(TESTI_SORPRESE.progresso, pill.textContent, nextHint());
-        }
+        showNote(TESTI_SORPRESE.progresso, pill.textContent, nextHint(), bigliettiTrovati());
       });
 
       // --- A. Cuori nascosti ---
@@ -4799,22 +4853,52 @@
           save();
           completed('aereo');
         } else {
-          showNote(TESTI_SORPRESE.aereo.titolo, TESTI_SORPRESE.aereo.testo, nextHint());
+          showNote(TESTI_SORPRESE.aereo.titolo, TESTI_SORPRESE.aereo.testo, nextHint(), null, TESTI_SORPRESE.rileggi);
         }
       }
       const planeEl = document.getElementById('paper-plane');
       if (planeEl) {
-        // pointerdown e non click: l'aereo si muove, e sul telefono il "click"
-        // arrivava quando l'aereo era già scappato via dal dito
-        planeEl.addEventListener('pointerdown', (e) => {
-          if (!planeEl.classList.contains('catchable')) return;
-          e.preventDefault();
-          e.stopPropagation();
+        const planeSvg = planeEl.querySelector('svg');
+        let piroetta = null;
+        // Già preso: niente biglietto, l'aereo fa una piroetta e continua a volare
+        function piroettaAereo() {
+          if (piroetta || !planeSvg) return;
+          playSingleNote(1318.5, 'triangle', 0.25);
+          piroetta = planeSvg.animate(
+            [{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(180deg) scale(1.35)' }, { transform: 'rotate(360deg) scale(1)' }],
+            { duration: 700, easing: 'ease-in-out' });
+          piroetta.onfinish = piroetta.oncancel = () => { piroetta = null; };
+        }
+        function prendiAereo() {
           ingoiaProssimoClick();
+          if (state.aereo) { piroettaAereo(); return; }
           planeEl.classList.remove('catchable');
           planeEl.style.opacity = '0';
           planeCaught();
+        }
+        // Conta solo un tocco vero, non lo scorrimento della pagina: il dito
+        // deve appoggiarsi e alzarsi quasi nello stesso punto (max 12 px) e
+        // in fretta (max mezzo secondo). Se il telefono inizia a scorrere
+        // la pagina manda "pointercancel" e il tocco non vale.
+        // Col mouse si prende subito (l'aereo si muove e non c'è scorrimento).
+        let tocco = null;
+        planeEl.addEventListener('pointerdown', (e) => {
+          if (!planeEl.classList.contains('catchable')) return;
+          e.stopPropagation();
+          if (e.pointerType === 'mouse') { e.preventDefault(); prendiAereo(); return; }
+          tocco = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
         });
+        window.addEventListener('pointerup', (e) => {
+          if (!tocco || e.pointerId !== tocco.id) return;
+          const s = tocco; tocco = null;
+          const spostato = Math.hypot(e.clientX - s.x, e.clientY - s.y);
+          if (spostato > 12 || Date.now() - s.t > 500) return;
+          e.stopPropagation();
+          prendiAereo();
+        }, true);
+        window.addEventListener('pointercancel', (e) => {
+          if (tocco && e.pointerId === tocco.id) tocco = null;
+        }, true);
       }
       // Con "riduci movimento" l'aeroplanino non vola: aspetta fermo in fondo alla pagina
       const staticPlane = document.getElementById('static-paper-plane');
