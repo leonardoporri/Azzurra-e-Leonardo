@@ -1658,8 +1658,8 @@
         <div class="w-16 h-16 bg-salvia-100 text-salvia-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-inner">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
         </div>
-        <h3 class="font-serif text-3xl text-legno font-semibold">Grazie di Cuore!</h3>
-        <p class="text-sm text-legno/80 max-w-sm mx-auto leading-relaxed">
+        <h3 id="rsvp-success-title" class="font-serif text-3xl text-legno font-semibold">Grazie di Cuore!</h3>
+        <p id="rsvp-success-text" class="text-sm text-legno/80 max-w-sm mx-auto leading-relaxed">
           La tua risposta è stata inviata e registrata con successo. Ci vediamo il 10 aprile 2027 a Latina per festeggiare insieme!
         </p>
         <button id="rsvp-reset" class="text-xs text-salvia-700 underline font-medium hover:text-salvia-800 pt-2 block mx-auto">
@@ -4002,6 +4002,12 @@
       rsvpErrorBox.classList.add('hidden');
     }
 
+    // Testi mostrati dopo l'invio della conferma presenza
+    const MESSAGGI_RSVP = {
+      si: { titolo: 'Grazie di Cuore!', testo: 'La tua risposta è stata inviata e registrata con successo. Ci vediamo il 10 aprile 2027 a Latina per festeggiare insieme!' },
+      no: { titolo: 'Grazie per avercelo detto', testo: 'Ci dispiace che non potrai esserci: ti penseremo il 10 aprile e ti faremo vedere le foto della festa!' }
+    };
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideRsvpError();
@@ -4050,6 +4056,10 @@
         }
 
         // Solo qui siamo sicuri che la risposta è salvata nel foglio
+        // Messaggio diverso per chi viene e per chi non può venire
+        const msg = payload.Presenza === 'Purtroppo no' ? MESSAGGI_RSVP.no : MESSAGGI_RSVP.si;
+        document.getElementById('rsvp-success-title').textContent = msg.titolo;
+        document.getElementById('rsvp-success-text').textContent = msg.testo;
         form.classList.add('hidden');
         successBox.classList.remove('hidden');
         spawnPetalBurst(window.innerWidth / 2, window.innerHeight / 2, 40);
