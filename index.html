@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stile del sito (generato da Tailwind, vedi README) -->
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2"><!-- cambiare ?v= a ogni modifica di styles.css -->
 
   <!-- Iconcina della scheda del browser e della schermata Home del telefono -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -978,7 +978,7 @@
                 <span class="text-xs text-salvia-700 font-medium block">Chiesa di San Giuseppe Lavoratore, Latina</span>
               </div>
             </div>
-            <div class="my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
+            <div class="order-first md:order-none my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 21h20"/>
                 <path d="M4 21V8.5l3-3v15.5"/>
@@ -1026,7 +1026,7 @@
                 <span class="text-xs text-salvia-700 font-medium block">Menu gourmet e musica per tutti</span>
               </div>
             </div>
-            <div class="my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
+            <div class="order-first md:order-none my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
             </div>
             <div class="hidden md:block flex-1 md:w-1/2 md:pl-12"></div>
@@ -1097,8 +1097,8 @@
             <h3 class="font-serif text-3xl text-legno mb-2">I Nostri Food Truck</h3>
             <p class="text-sm text-legno/75 mb-6">Tocca un food truck per scoprire cosa potrai gustare all'ombra delle querce:</p>
 
-            <!-- 3 Pulsanti Omogenei con Animazioni -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6" id="truck-tabs">
+            <!-- 4 Pulsanti Omogenei con Animazioni (2 per riga sul telefono) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6" id="truck-tabs">
               <button data-truck="stravizio" class="truck-tab-btn active-truck-tab py-2.5 px-3 rounded-2xl text-xs font-semibold border border-salvia-300 bg-salvia-500 text-white transition flex items-center justify-center gap-1.5 shadow-xs">
                 <span class="truck-tab-icon text-sm">🍟</span>
                 <span class="truck-tab-label truncate">Stravizio</span>
@@ -1111,13 +1111,17 @@
                 <span class="truck-tab-icon text-sm">🥟</span>
                 <span class="truck-tab-label truncate">Gingiro</span>
               </button>
+              <button data-truck="crepes" class="truck-tab-btn py-2.5 px-3 rounded-2xl text-xs font-semibold border border-salvia-200 bg-white text-legno hover:bg-salvia-50 transition flex items-center justify-center gap-1.5 shadow-xs">
+                <span class="truck-tab-icon text-sm">🥞</span>
+                <span class="truck-tab-label truncate">Crepes da Pietro</span>
+              </button>
             </div>
 
             <!-- Contenuto dinamico dei piatti -->
             <div id="truck-content" class="bg-avorio p-5 rounded-2xl border border-salvia-200 min-h-[220px] flex flex-col justify-start transition-all duration-300">
               <div class="flex items-center justify-between gap-2 border-b border-salvia-200 pb-2.5 mb-3">
                 <h4 id="truck-title" class="font-serif text-xl text-salvia-800 font-semibold">Stravizio — Friggitoria &amp; Mini Bun Gourmet</h4>
-                <span id="dishes-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-salvia-100 text-salvia-700">9 piatti</span>
+                <span id="dishes-count-badge" class="whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full bg-salvia-100 text-salvia-700">9 piatti</span>
               </div>
               <div id="truck-dishes-list" class="space-y-2 text-xs sm:text-sm text-legno/80 leading-relaxed"></div>
 
@@ -2567,56 +2571,53 @@
       } catch (e) {}
     }
 
+    // Melodia della band in copertina: «Fanfara nuziale swing» (la n. 10,
+    // scelta da Leonardo il 5/12). Ogni nota: [strumento, nota, battito,
+    // durata in battiti, volume]. tr tromba, tv tromba lunga, cb contrabbasso,
+    // ch accordo di chitarra, k cassa, S rullante, r piatto. Dura circa 5 secondi.
+    const BAND_BPM = 112, BAND_VOL = 0.7;
+    const BAND_MELODIA = (() => {
+      const e = [], tr = 1 / 3;
+      const fan = (n, t0) => [0, tr, 2 * tr].forEach(o => e.push(['tr', n, t0 + o, tr, 1], ['S', null, t0 + o, 0, 0.95]));
+      fan('C5', 0); e.push(['tr', 'C5', 1, 1.2, 1], ['k', null, 1, 0, 0.9], ['r', null, 1, 0, 0.5], ['cb', 'C2', 1, 1.2, 1.2], ['ch', ['E3', 'G3', 'C4', 'E4'], 1, 1, 0.3]);
+      fan('C5', 2.5); e.push(['tr', 'E5', 3.5, 1.2, 1], ['k', null, 3.5, 0, 0.9], ['r', null, 3.5, 0, 0.5], ['cb', 'C2', 3.5, 1.2, 1.2], ['ch', ['E3', 'G3', 'C4', 'G4'], 3.5, 1, 0.3]);
+      fan('E5', 5); e.push(['tr', 'G5', 6, 0.45, 1], ['tr', 'E5', 6.5, 0.45, 1], ['tr', 'G5', 7, 0.45, 1], ['tv', 'C6', 7.5, 1.6, 1]);
+      [['G2', 6], ['A2', 6.5], ['B2', 7], ['C3', 7.5]].forEach(([n, t]) => e.push(['cb', n, t, t === 7.5 ? 1.6 : 0.45, 1.15]));
+      e.push(['ch', ['C3', 'G3', 'C4', 'E4', 'G4'], 7.5, 1.6, 0.35]);
+      [6, 6.5, 7].forEach(t => e.push(['k', null, t, 0, 0.6], ['r', null, t, 0, 0.3]));
+      e.push(['k', null, 7.5, 0, 1], ['r', null, 7.5, 0, 0.95], ['S', null, 7.5, 0, 1]);
+      return e;
+    })();
+    const BAND_DURATA_MS = Math.round((Math.max(...BAND_MELODIA.map(x => x[2] + x[3])) * 60 / BAND_BPM + 0.3) * 1000);
+    function hzNota(n) {
+      const m = /^([A-G])(#?)(-?\d)$/.exec(n);
+      const semi = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
+      return 440 * Math.pow(2, ((parseInt(m[3], 10) + 1) * 12 + semi - 69) / 12);
+    }
+
     function playJazzBandSound() {
       try {
         const ctx = getAudioContext();
-        const now = ctx.currentTime;
-
-        const bassWalk = [
-          { f: 49.00, t: 0.00 },
-          { f: 61.74, t: 0.28 },
-          { f: 73.42, t: 0.56 },
-          { f: 82.41, t: 0.84 },
-          { f: 87.31, t: 1.12 },
-          { f: 73.42, t: 1.40 },
-          { f: 61.74, t: 1.68 },
-          { f: 49.00, t: 1.96 }
-        ];
-        bassWalk.forEach(b => playKarplusStrongBass(b.f, now + b.t, 0.48, 1.15));
-
-        const chordG = [146.83, 196.00, 246.94, 293.66];
-        const chordE = [164.81, 196.00, 246.94, 329.63];
-        const chordA = [146.83, 220.00, 261.63, 329.63];
-        const chordD = [146.83, 220.00, 293.66, 369.99];
-
-        [0.28, 0.84, 1.40, 1.96].forEach((t, i) => {
-          const chord = i === 0 ? chordG : (i === 1 ? chordE : (i === 2 ? chordA : chordD));
-          chord.forEach((f, idx) => playElectricGuitar(f, now + t + idx * 0.015, 0.75, 0.28));
-        });
-
-        const loveTrumpetMelody = [
-          { f: 329.63, t: 0.05, d: 0.22 },
-          { f: 392.00, t: 0.28, d: 0.22 },
-          { f: 523.25, t: 0.52, d: 0.24 },
-          { f: 659.25, t: 0.78, d: 0.26 },
-          { f: 587.33, t: 1.06, d: 0.38 },
-          { f: 493.88, t: 1.46, d: 0.24 },
-          { f: 392.00, t: 1.72, d: 0.85 }
-        ];
-        loveTrumpetMelody.forEach((n, idx) => {
-          playAcousticTrumpet(n.f, now + n.t, n.d, idx === loveTrumpetMelody.length - 1);
-        });
-
-        const drumBeats = [0.00, 0.28, 0.56, 0.84, 1.12, 1.40, 1.68, 1.96];
-        drumBeats.forEach((t, idx) => {
-          playJazzRideCymbal(now + t, 0.35);
-          if (idx % 2 === 0) {
-            playWarmJazzKick(now + t, 0.85);
-          } else {
-            playBrushedSnare(now + t, 0.60);
-          }
-          if (idx % 2 === 1 && idx < drumBeats.length - 1) {
-            playJazzRideCymbal(now + t + 0.18, 0.28);
+        const t0 = ctx.currentTime + 0.05, k = 60 / BAND_BPM;
+        BAND_MELODIA.forEach(([ins, n, b, d, v0]) => {
+          const v = v0 * BAND_VOL, t = t0 + b * k, dur = d * k;
+          if (ins === 'tr' || ins === 'tv') {
+            const f = hzNota(n);
+            if (!playPitchedSample('trumpet', f, t, { gain: v, duration: dur, release: ins === 'tv' ? 0.35 : 0.1 })) playAcousticTrumpetSynth(f, t, dur, ins === 'tv');
+          } else if (ins === 'cb') {
+            const f = hzNota(n);
+            if (!playPitchedSample('bass', f, t, { gain: 0.6 * v, duration: dur, release: 0.15, reverb: false })) playKarplusStrongBassSynth(f, t, dur, v);
+          } else if (ins === 'ch') {
+            n.forEach((x, i) => {
+              const f = hzNota(x), ti = t + i * 0.015;
+              if (!playPitchedSample('guitar', f, ti, { gain: 0.75 * v, duration: dur, release: 0.4 })) playElectricGuitarSynth(f, ti, dur, v);
+            });
+          } else if (ins === 'k') {
+            if (!playSampleBuffer('batteria-cassa', t, { gain: 0.8 * v, reverb: false })) playWarmJazzKickSynth(t, v);
+          } else if (ins === 'S') {
+            if (!playSampleBuffer('batteria-rullante', t, { gain: 0.6 * v })) playBrushedSnareSynth(t, v);
+          } else if (ins === 'r') {
+            if (!playSampleBuffer('batteria-piatto', t, { gain: 0.5 * v, duration: 0.6, release: 0.5 })) playJazzRideCymbalSynth(t, v);
           }
         });
       } catch (e) {}
@@ -2717,7 +2718,7 @@
     }
 
     // Bagliore dopo un tocco: si accende e si spegne da solo quando finisce
-    // il suono (la band dura circa 3 secondi, il resto meno di un secondo).
+    // il suono (la band dura circa 5 secondi, il resto meno di un secondo).
     const accesoTimers = new WeakMap();
     function accendi(el, ms) {
       clearTimeout(accesoTimers.get(el));
@@ -2725,7 +2726,7 @@
       accesoTimers.set(el, setTimeout(() => el.classList.remove('acceso'), ms));
     }
     document.querySelectorAll('.interactive-element').forEach(el => {
-      el.addEventListener('click', () => accendi(el, el.id === 'interactive-musicians' ? 2900 : 700));
+      el.addEventListener('click', () => accendi(el, el.id === 'interactive-musicians' ? BAND_DURATA_MS : 700));
     });
 
     const oakLeft = document.getElementById('interactive-oak-left');
@@ -3109,6 +3110,14 @@
           { name: "Bao con melanzane", desc: "Paninetto al vapore ripieno di melanzane, salsa di pomodoro, gel al basilico e parmigiano", isKids: false, isVeg: true },
           { name: "Mini focaccina con tataki di tonno", desc: "Mini focaccina con tataki di tonno, maionese al lime e verza", isKids: false, isVeg: false }
         ]
+      },
+      // Carretto delle crepes: niente piatti fissi, si sceglie una base e un topping
+      crepes: {
+        title: "Crepes da Pietro — Crepes dolci al momento",
+        sections: [
+          { title: "Basi", emoji: "🍫", items: ["Nutella", "Cioccolato bianco", "Pistacchio", "Marmellata"] },
+          { title: "Topping", emoji: "✨", items: ["Smarties", "Cocco", "Riso soffiato", "Granella di nocciole"] }
+        ]
       }
     };
 
@@ -3149,6 +3158,31 @@
 
       truckTitleEl.innerText = truck.title;
       truckDishesListEl.innerHTML = '';
+
+      // Carretto con riquadri (es. crepes: Basi e Topping). I filtri
+      // vegetariano/bambini qui non tolgono nulla: si vede sempre tutto.
+      if (truck.sections) {
+        pastaReservationNote.classList.add('hidden');
+        const tot = truck.sections.reduce((n, sec) => n + sec.items.length, 0);
+        dishesCountBadge.innerText = `${tot} gusti`;
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+        truck.sections.forEach(sec => {
+          const box = document.createElement('div');
+          box.className = 'p-3 bg-white/80 rounded-xl border border-salvia-200/70 shadow-xs';
+          box.innerHTML = `
+            <div class="flex items-center gap-1.5 mb-2 pb-1.5 border-b border-salvia-100">
+              <span>${sec.emoji}</span>
+              <span class="font-serif text-lg text-salvia-800 font-semibold">${sec.title}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${sec.items.map(it => `<div class="px-3 py-2 bg-avorio/70 rounded-lg border border-salvia-200/60 font-bold text-salvia-800 text-sm">${it}</div>`).join('')}
+            </div>`;
+          grid.appendChild(box);
+        });
+        truckDishesListEl.appendChild(grid);
+        return;
+      }
 
       let dishesToDisplay = [];
 
