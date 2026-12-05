@@ -341,8 +341,8 @@
     #aereo-invito.on { opacity: 1; }
     #aereo-invito.via { opacity: 0; transition: opacity .35s ease; }
     #aereo-invito > * { position: absolute; }
-    #aereo-invito .ai-cartello { padding: 3px 10px 4px; border-radius: 12px; background: rgba(252, 250, 245, .97); border: 1.5px solid #8fb391;
-      box-shadow: 0 2px 8px rgba(43, 63, 44, .18); font-family: 'Alex Brush', cursive; font-size: 21px; line-height: 1; color: #3f5f41; white-space: nowrap; }
+    #aereo-invito .ai-cartello { padding: 2px 9px 3px; border-radius: 12px; background: rgba(252, 250, 245, .97); border: 1.5px solid #8fb391;
+      box-shadow: 0 2px 8px rgba(43, 63, 44, .18); font-family: 'Alex Brush', cursive; font-size: 20px; line-height: 1; color: #3f5f41; white-space: nowrap; }
     #aereo-invito.on .ai-cartello { animation: aiPop .5s cubic-bezier(.3, 1.6, .5, 1) both, aiDondola 2.4s 1s ease-in-out infinite; }
     #aereo-invito .ai-freccia path { fill: none; stroke: #4f7a52; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     #aereo-invito .ai-freccia .tratto { stroke-dasharray: 120; stroke-dashoffset: 120; }
@@ -5060,9 +5060,21 @@
           // se sopra non c'è spazio (finirebbe sotto la barra, succede sul
           // computer) il cartellino va a sinistra dell'aereo
           const head = document.querySelector('header');
-          const minY = (head ? head.getBoundingClientRect().bottom : 62) - h.top - 4;
-          if (cy < minY) { cy = y - ch - 6; lx = x - w - 46; }
+          // (misura fatta come a pagina in cima, così scorrendo non si sposta)
+          const minY = (head ? head.getBoundingClientRect().bottom : 62) - (h.top + window.scrollY) + 6;
+          if (cy < minY) {
+            cy = minY; // abbassato quanto basta per stare tutto sotto la barra
+            if (cy + ch > y - 12) { cy = y - ch - 6; lx = x - w - 46; } // troppo poco spazio: a sinistra
+          }
           cartello.style.left = lx.toFixed(1) + 'px'; cartello.style.top = cy.toFixed(1) + 'px';
+          // la freccia parte da sotto il cartellino e arriva all'aereo: se il
+          // cartellino è stato abbassato diventa più piccola
+          const fr = invito.querySelector('.ai-freccia');
+          if (lx === cx) {
+            const top = cy + ch - 2, lato = Math.max(20, Math.min(34, y - 6 - top));
+            fr.setAttribute('width', lato.toFixed(1)); fr.setAttribute('height', lato.toFixed(1));
+            fr.dataset.dx = -6 - lato; fr.dataset.dy = top - y;
+          } else { fr.setAttribute('width', '34'); fr.setAttribute('height', '34'); fr.dataset.dx = -40; fr.dataset.dy = -42; }
           invito.querySelectorAll('svg').forEach(n => {
             n.style.left = (x + +n.dataset.dx).toFixed(1) + 'px'; n.style.top = (y + +n.dataset.dy).toFixed(1) + 'px';
           });
