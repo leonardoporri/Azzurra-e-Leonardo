@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Stile del sito (generato da Tailwind, vedi README) -->
-  <link rel="stylesheet" href="styles.css?v=2"><!-- cambiare ?v= a ogni modifica di styles.css -->
+  <link rel="stylesheet" href="styles.css?v=3"><!-- cambiare ?v= a ogni modifica di styles.css -->
 
   <!-- Iconcina della scheda del browser e della schermata Home del telefono -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -914,7 +914,7 @@
       </div>
 
       <p class="text-xs text-legno/60 mt-4 italic">
-        💡 Suggerimento: tocca i disegni nello sfondo (food truck, musicisti, querce) per interagire con loro, e i nostri nomi per una sorpresa!
+        💡 Suggerimento: il sito è vivo! Tocca tutto quello che vedi e scopri cosa succede.
       </p>
 
     </div>
@@ -1456,7 +1456,7 @@
             <span>✨</span> Come Funziona
           </h4>
           <p class="text-xs sm:text-sm text-legno/80 leading-relaxed mb-3">
-            <strong>Seleziona uno o più colori</strong> qui sotto (oppure tocca una delle combinazioni rapide) e guarda i manichini vestirsi con i tuoi colori. <strong>Tocca un manichino</strong> per cambiare il colore di ogni capo, e scegli se fa freddo o caldo.
+            <strong>Seleziona uno o più colori</strong> qui sotto (oppure tocca una delle combinazioni rapide) e guarda i manichini vestirsi con i tuoi colori. <strong>Tocca un manichino</strong> per cambiare il colore di ogni capo, e preparali per il meteo del giorno.
           </p>
           <div class="pt-2.5 border-t border-salvia-200/60 flex items-start gap-2 text-xs sm:text-sm text-legno/75 leading-relaxed">
             <span class="text-base leading-none">💛</span>
@@ -3111,12 +3111,13 @@
           { name: "Mini focaccina con tataki di tonno", desc: "Mini focaccina con tataki di tonno, maionese al lime e verza", isKids: false, isVeg: false }
         ]
       },
-      // Carretto delle crepes: niente piatti fissi, si sceglie una base e un topping
+      // Carretto delle crepes: si sceglie una base e un topping (elenco puntato)
       crepes: {
         title: "Crepes da Pietro — Crepes dolci al momento",
-        sections: [
-          { title: "Basi", emoji: "🍫", items: ["Nutella", "Cioccolato bianco", "Pistacchio", "Marmellata"] },
-          { title: "Topping", emoji: "✨", items: ["Smarties", "Cocco", "Riso soffiato", "Granella di nocciole"] }
+        countLabel: "8 gusti",
+        dishes: [
+          { name: "Basi", list: ["Nutella", "Cioccolato bianco", "Pistacchio", "Marmellata"], isKids: true, isVeg: true },
+          { name: "Topping", list: ["Smarties", "Cocco", "Riso soffiato", "Granella di nocciole"], isKids: true, isVeg: true }
         ]
       }
     };
@@ -3159,31 +3160,6 @@
       truckTitleEl.innerText = truck.title;
       truckDishesListEl.innerHTML = '';
 
-      // Carretto con riquadri (es. crepes: Basi e Topping). I filtri
-      // vegetariano/bambini qui non tolgono nulla: si vede sempre tutto.
-      if (truck.sections) {
-        pastaReservationNote.classList.add('hidden');
-        const tot = truck.sections.reduce((n, sec) => n + sec.items.length, 0);
-        dishesCountBadge.innerText = `${tot} gusti`;
-        const grid = document.createElement('div');
-        grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-        truck.sections.forEach(sec => {
-          const box = document.createElement('div');
-          box.className = 'p-3 bg-white/80 rounded-xl border border-salvia-200/70 shadow-xs';
-          box.innerHTML = `
-            <div class="flex items-center gap-1.5 mb-2 pb-1.5 border-b border-salvia-100">
-              <span>${sec.emoji}</span>
-              <span class="font-serif text-lg text-salvia-800 font-semibold">${sec.title}</span>
-            </div>
-            <div class="space-y-1.5">
-              ${sec.items.map(it => `<div class="px-3 py-2 bg-avorio/70 rounded-lg border border-salvia-200/60 font-bold text-salvia-800 text-sm">${it}</div>`).join('')}
-            </div>`;
-          grid.appendChild(box);
-        });
-        truckDishesListEl.appendChild(grid);
-        return;
-      }
-
       let dishesToDisplay = [];
 
       if (activeDietFilter === null) {
@@ -3213,7 +3189,7 @@
         }
       }
 
-      dishesCountBadge.innerText = `${dishesToDisplay.length} ${dishesToDisplay.length === 1 ? 'piatto' : 'piatti'}`;
+      dishesCountBadge.innerText = (truck.countLabel && dishesToDisplay.length) ? truck.countLabel : `${dishesToDisplay.length} ${dishesToDisplay.length === 1 ? 'piatto' : 'piatti'}`;
 
       if (dishesToDisplay.length === 0) {
         truckDishesListEl.innerHTML = `
@@ -3255,7 +3231,9 @@
             <span class="font-bold text-salvia-800 text-sm">${item.name}</span>
             <div class="flex items-center gap-1.5">${badgeHtml}</div>
           </div>
-          <p class="text-xs text-legno/75 leading-relaxed">${item.desc}</p>
+          ${item.list
+            ? `<ul class="list-disc pl-5 text-xs text-legno/75 leading-relaxed">${item.list.map(x => `<li>${x}</li>`).join('')}</ul>`
+            : `<p class="text-xs text-legno/75 leading-relaxed">${item.desc}</p>`}
         `;
         truckDishesListEl.appendChild(dishRow);
       });
@@ -4166,6 +4144,13 @@
       return (fireflySprites[key] = { c, r, half });
     }
 
+    // Caccia al tesoro: una sola lucciola d'oro alla volta. Quando la prendi
+    // o quando esce dallo schermo, la prossima arriva dopo 1,5 secondi.
+    // (Prima era a caso: a volte nessuna per molto, a volte tre insieme.)
+    const ATTESA_LUCCIOLA_ORO_MS = 1500;
+    let prossimaLucciolaOro = 0;
+    function lucciolaOroPresa() { prossimaLucciolaOro = performance.now() + ATTESA_LUCCIOLA_ORO_MS; }
+
     class Petal {
       constructor(customX, customY, isBurst = false) {
         this.reset(customX, customY, isBurst);
@@ -4196,8 +4181,9 @@
         this.timer = Math.random() * 100;
         this.isOakLeaf = Math.random() > 0.65;
         this.isFirefly = Math.random() > 0.45;
-        // Caccia al tesoro: circa 1 lucciola su 8 brilla d'oro (si vede solo di notte)
-        this.isGolden = !isBurst && this.isFirefly && Math.random() < 0.12;
+        // Se era la lucciola d'oro ed e' uscita dallo schermo, la prossima tra 1,5 s
+        if (this.isGolden) lucciolaOroPresa();
+        this.isGolden = false;
         this.fireflyPulse = Math.random() * Math.PI * 2;
         this.isFromClick = isBurst;
         this.isExiting = false;
@@ -4373,6 +4359,11 @@
       if (!petalsEnabled) { animating = false; ctx.clearRect(0, 0, width, height); return; }
       animating = true;
       ctx.clearRect(0, 0, width, height);
+      // Se non c'e' una lucciola d'oro ed e' passata l'attesa, ne parte una dall'alto
+      if (performance.now() >= prossimaLucciolaOro && !petals.some(p => p.isGolden)) {
+        const p = petals.find(q => !q.isFromClick);
+        if (p) { p.reset(); p.isFirefly = true; p.isGolden = true; }
+      }
       for (let i = petals.length - 1; i >= 0; i--) {
         const p = petals[i];
         p.update();
@@ -4766,6 +4757,7 @@
         ingoiaProssimoClick();
         hit.isGolden = false;
         hit.isFirefly = false;
+        lucciolaOroPresa();
         spawnPetalBurst(hit.x, hit.y, 8);
         state.lucciole++;
         save();
