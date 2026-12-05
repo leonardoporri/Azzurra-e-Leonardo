@@ -334,6 +334,34 @@
       74% { transform: rotate(6deg); } 78% { transform: rotate(-4deg); } 82% { transform: rotate(2deg); } 86% { transform: rotate(0deg); }
     }
     @media (prefers-reduced-motion: reduce) { #aereo-albero .aa-aereo { animation: none; } }
+    /* Invito a toccare l'aereo incastrato: cartellino «Cliccami!» scritto a mano
+       sopra l'aereo, freccia arrotolata che lo indica e una busta che sporge
+       dall'aereo. Tutto sparisce al primo tocco sull'aereo. */
+    #aereo-invito { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 21; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+    #aereo-invito.on { opacity: 1; }
+    #aereo-invito.via { opacity: 0; transition: opacity .35s ease; }
+    #aereo-invito > * { position: absolute; }
+    #aereo-invito .ai-cartello { padding: 3px 10px 4px; border-radius: 12px; background: rgba(252, 250, 245, .97); border: 1.5px solid #8fb391;
+      box-shadow: 0 2px 8px rgba(43, 63, 44, .18); font-family: 'Alex Brush', cursive; font-size: 21px; line-height: 1; color: #3f5f41; white-space: nowrap; }
+    #aereo-invito.on .ai-cartello { animation: aiPop .5s cubic-bezier(.3, 1.6, .5, 1) both, aiDondola 2.4s 1s ease-in-out infinite; }
+    #aereo-invito .ai-freccia path { fill: none; stroke: #4f7a52; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    #aereo-invito .ai-freccia .tratto { stroke-dasharray: 120; stroke-dashoffset: 120; }
+    #aereo-invito.on .ai-freccia .tratto { animation: aiTraccia .8s .4s ease-out forwards; }
+    #aereo-invito .ai-freccia .punta { opacity: 0; }
+    #aereo-invito.on .ai-freccia .punta { animation: aiAppare .2s 1.1s forwards; }
+    #aereo-invito .ai-busta { animation: aiSporge 1.3s ease-in-out infinite; transform-origin: 80% 50%; }
+    body.night-mode #aereo-invito .ai-cartello { background: rgba(19, 39, 25, .96); border-color: #c9a94f; color: #f6d98b; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+    body.night-mode #aereo-invito .ai-freccia path { stroke: #f6d98b; }
+    @keyframes aiPop { from { transform: scale(0); } to { transform: scale(1); } }
+    @keyframes aiDondola { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    @keyframes aiTraccia { to { stroke-dashoffset: 0; } }
+    @keyframes aiAppare { to { opacity: 1; } }
+    @keyframes aiSporge { 0%, 100% { transform: rotate(-14deg) translateX(0); } 50% { transform: rotate(-6deg) translateX(-3px); } }
+    @media (prefers-reduced-motion: reduce) {
+      #aereo-invito, #aereo-invito * { animation: none !important; transition: none !important; }
+      #aereo-invito .ai-freccia .tratto { stroke-dashoffset: 0; }
+      #aereo-invito .ai-freccia .punta { opacity: 1; }
+    }
     .pill-aereo { display: inline-block; width: 19px; height: 13px; vertical-align: -2px; margin-right: 1px; }
     .treasure-voci { margin-top: 1rem; text-align: left; }
     .treasure-voce { padding: .75rem 0; border-top: 1px solid rgba(186, 115, 95, .25); }
@@ -950,7 +978,7 @@
       </div>
 
       <p class="text-xs text-legno/60 mt-4 italic">
-        💡 Suggerimento: il sito è vivo! Tocca tutto quello che vedi e scopri cosa succede.
+        💡 Suggerimento: il sito è vivo! Alza il volume, tocca tutto quello che vedi e scopri cosa succede.
       </p>
 
     </div>
@@ -4930,7 +4958,7 @@
         // punti dentro la chioma destra (coordinate del disegno), dal più
         // interno al più vicino al centro: si usa il primo che sta sullo schermo
         // e non finisce sotto la barra in alto
-        const XS = [1060, 1000, 940, 880, 850], YS = [130, 170, 210];
+        const XS = [1060, 1000, 940, 880, 850, 820, 790, 760], YS = [130, 170, 210];
         function punto() {
           const m = svg.getScreenCTM();
           const head = document.querySelector('header');
@@ -4940,8 +4968,11 @@
             const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
             const s = pt.matrixTransform(m);
             const ok = s.x <= window.innerWidth - 38 && s.y >= minY;
-            if (ok || !best) best = { x: s.x, y: s.y, ang: ANG, scala: SCALA, sx: x, sy: y };
-            if (ok) return best;
+            const cand = { x: s.x, y: s.y, ang: ANG, scala: SCALA, sx: x, sy: y };
+            if (ok) return cand;
+            // sui telefoni stretti (320-360 px) nessun punto entra: si tiene
+            // quello più a sinistra della riga più alta, che resta visibile
+            if (!best || (y === YS[0] && s.x < best.x)) best = cand;
           }
           return best;
         }
@@ -4950,7 +4981,7 @@
         // con l'albero; a ogni fotogramma l'aereo si mette dove sono loro,
         // con la stessa rotazione. Gira solo quando la copertina si vede.
         const foglie = document.getElementById('oak-right-leaves');
-        let el = null, m0 = null, m1 = null, riposo = null, visibile = true, giro = null;
+        let el = null, m0 = null, m1 = null, riposo = null, visibile = true, giro = null, invito = null;
         function segnaposto() {
           const p = punto();
           if (!foglie) return p;
@@ -4978,6 +5009,7 @@
             k = Math.hypot(b.x - a.x, b.y - a.y) / riposo.len || 1;
           } else { const p = punto(); x = p.x; y = p.y; }
           el.style.transform = `translate(${(x - h.left - 24).toFixed(1)}px, ${(y - h.top - 16).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${(SCALA * k).toFixed(3)})`;
+          if (invito) posizionaInvito(x - h.left, y - h.top, h);
         }
         function segui() {
           giro = null;
@@ -4991,6 +5023,56 @@
         }
         document.addEventListener('visibilitychange', avvia);
         window.addEventListener('resize', () => { if (el) segnaposto(); posiziona(); });
+        // Invito «Cliccami!»: cartellino scritto a mano sopra l'aereo (nella
+        // striscia libera tra la barra in alto e la data), freccia arrotolata
+        // che scende sull'aereo e busta che sporge dall'aereo. Le misure sono
+        // dal centro dell'aereo; il cartellino non esce dallo schermo.
+        let cartello = null;
+        function creaInvito() {
+          const NS = 'http://www.w3.org/2000/svg';
+          invito = document.createElement('div');
+          invito.id = 'aereo-invito';
+          invito.setAttribute('aria-hidden', 'true');
+          const busta = document.createElementNS(NS, 'svg');
+          busta.setAttribute('class', 'ai-busta'); busta.setAttribute('width', '26'); busta.setAttribute('height', '18'); busta.setAttribute('viewBox', '0 0 26 18');
+          busta.innerHTML = '<rect x="1" y="1" width="24" height="16" rx="1.5" fill="#fffaf0" stroke="#ba735f" stroke-width="1"/>' +
+            '<path d="M1 1 L13 10 L25 1" fill="none" stroke="#ba735f" stroke-width="1"/>' +
+            '<path d="M13 13.2 C 9 10.4, 10.2 7.4, 13 9.4 C 15.8 7.4, 17 10.4, 13 13.2 Z" fill="#d98b7a"/>';
+          busta.dataset.dx = -35; busta.dataset.dy = -1;
+          const fr = document.createElementNS(NS, 'svg');
+          fr.setAttribute('class', 'ai-freccia'); fr.setAttribute('width', '34'); fr.setAttribute('height', '34'); fr.setAttribute('viewBox', '0 0 34 34');
+          fr.innerHTML = '<path class="tratto" d="M3 4 C 12 2, 18 6, 16 13 C 14 19, 7 16, 10 11 C 13 6, 23 10, 27 25"/>' +
+                         '<path class="punta" d="M21.5 22 L27.5 26.5 L29 19.5"/>';
+          fr.dataset.dx = -40; fr.dataset.dy = -42;
+          cartello = document.createElement('div');
+          cartello.className = 'ai-cartello';
+          cartello.textContent = 'Cliccami!';
+          [fr, busta, cartello].forEach(n => invito.appendChild(n));
+          hero.appendChild(invito);
+          setTimeout(() => invito && invito.classList.add('on'), reduceMotion ? 0 : 900);
+        }
+        // a ogni fotogramma: il cartellino sta sopra l'aereo, spostato a
+        // sinistra quanto serve per non uscire dal bordo destro
+        function posizionaInvito(x, y, h) {
+          const w = cartello.offsetWidth, ch = cartello.offsetHeight;
+          const cx = Math.min(x - w + 10, window.innerWidth - 6 - w - h.left);
+          let cy = y - 32 - ch, lx = cx;
+          // se sopra non c'è spazio (finirebbe sotto la barra, succede sul
+          // computer) il cartellino va a sinistra dell'aereo
+          const head = document.querySelector('header');
+          const minY = (head ? head.getBoundingClientRect().bottom : 62) - h.top - 4;
+          if (cy < minY) { cy = y - ch - 6; lx = x - w - 46; }
+          cartello.style.left = lx.toFixed(1) + 'px'; cartello.style.top = cy.toFixed(1) + 'px';
+          invito.querySelectorAll('svg').forEach(n => {
+            n.style.left = (x + +n.dataset.dx).toFixed(1) + 'px'; n.style.top = (y + +n.dataset.dy).toFixed(1) + 'px';
+          });
+        }
+        function togliInvito() {
+          if (!invito) return;
+          const v = invito; invito = null;
+          v.classList.add('via');
+          setTimeout(() => v.remove(), 450);
+        }
         function mostra() {
           if (el) return;
           el = document.createElement('button');
@@ -5008,6 +5090,7 @@
             '<path d="M6 22 C10 13 22 13 27 20 C22 27 11 28 6 22 Z" fill="#557c57"/>' +
             '<path d="M12 36 C11 28 19 24 25 27 C24 34 18 38 12 36 Z" fill="#84aa86"/></svg>';
           hero.appendChild(el);
+          if (!state.aereo) creaInvito();
           segnaposto();
           posiziona();
           avvia();
@@ -5015,6 +5098,7 @@
           el.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!state.aereo) el.classList.add('letto');
+            togliInvito();
             planeCaught();
           });
         }
