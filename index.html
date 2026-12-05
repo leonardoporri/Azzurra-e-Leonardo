@@ -320,6 +320,21 @@
     #paper-plane.catchable::before { content: ""; position: absolute; inset: -22px; border-radius: 50%; }
     @media (pointer: coarse) { #paper-plane.catchable::before { inset: -34px; } }
     #paper-plane svg { transform-origin: 50% 50%; }
+    /* Aeroplanino dell'apertura rimasto incastrato tra le foglie della quercia */
+    #aereo-albero { position: absolute; z-index: 20; width: 48px; height: 32px; padding: 0; border: 0; background: none;
+      cursor: pointer; transform-origin: 50% 50%; -webkit-tap-highlight-color: transparent; }
+    #aereo-albero::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; }
+    #aereo-albero .aa-aereo { position: absolute; inset: 0; transform-origin: 92% 50%;
+      filter: drop-shadow(0 3px 3px rgba(43, 63, 44, .25)); animation: aereoDimena 2.6s ease-in-out infinite; }
+    #aereo-albero.letto .aa-aereo { animation: none; }
+    #aereo-albero .aa-foglie { position: absolute; left: 30px; top: -8px; width: 30px; height: 40px; pointer-events: none; }
+    @keyframes aereoDimena {
+      0%, 58%, 100% { transform: rotate(0deg); }
+      62% { transform: rotate(-11deg); } 66% { transform: rotate(9deg); } 70% { transform: rotate(-8deg); }
+      74% { transform: rotate(6deg); } 78% { transform: rotate(-4deg); } 82% { transform: rotate(2deg); } 86% { transform: rotate(0deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { #aereo-albero .aa-aereo { animation: none; } }
+    .pill-aereo { display: inline-block; width: 19px; height: 13px; vertical-align: -2px; margin-right: 1px; }
     .treasure-voci { margin-top: 1rem; text-align: left; }
     .treasure-voce { padding: .75rem 0; border-top: 1px solid rgba(186, 115, 95, .25); }
     .treasure-voce-titolo { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.15rem; color: #4a3b2c; margin-bottom: .15rem; }
@@ -4602,8 +4617,7 @@
         cuori: 'Indizio: nel sito si nascondono 5 piccoli cuori. Guarda bene negli angoli delle sezioni.',
         lucciole: 'Indizio: quando cala la notte nel bosco (pulsante delle lucine in alto), alcune lucciole brillano d\'oro. Prendine cinque con un tocco.',
         lucciolePetaliSpenti: 'Indizio: quando cala la notte nel bosco, alcune lucciole brillano d\'oro. Per vederle riaccendi i petali con il pulsante a forma di petalo in alto.',
-        aereo: 'Indizio: ogni tanto un aeroplanino di carta attraversa lo schermo. Prendilo al volo!',
-        aereoFermo: 'Indizio: in fondo alla pagina c\'è un aeroplanino di carta che ti aspetta.'
+        aereo: 'Indizio: l\'aeroplanino dell\'inizio è rimasto incastrato tra le foglie di un albero, in cima alla pagina. Toccalo!'
       },
       finale: {
         titolo: 'Sei un vero esploratore del bosco! 🌳',
@@ -4637,7 +4651,6 @@
 
       function hintFor(egg) {
         if (egg === 'lucciole' && !petalsEnabled) return TESTI_SORPRESE.indizi.lucciolePetaliSpenti;
-        if (egg === 'aereo' && reduceMotion) return TESTI_SORPRESE.indizi.aereoFermo;
         return TESTI_SORPRESE.indizi[egg];
       }
       function nextHint() {
@@ -4668,7 +4681,7 @@
         h.textContent = title;
         const t = document.createElement('p');
         t.className = 'text-sm text-legno/80 leading-relaxed';
-        t.textContent = text;
+        if (text && text.html) t.innerHTML = text.html; else t.textContent = text;
         card.append(h, t);
         if (voci) {
           const box = document.createElement('div');
@@ -4756,14 +4769,19 @@
       pill.className = 'hidden items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur border border-salvia-200 shadow-soft text-[11px] font-semibold text-legno';
       pill.setAttribute('aria-label', TESTI_SORPRESE.progresso + ': tocca per rileggere i biglietti trovati');
       document.body.appendChild(pill);
+      // aeroplanino piccolo (stesso disegno di quello che vola) al posto della bustina
+      const PILL_AEREO = '<svg class="pill-aereo" viewBox="0 0 48 32" aria-hidden="true">' +
+        '<path d="M46 16 L2 2 L14 16 Z" fill="#fcfaf5" stroke="#5e8760" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M46 16 L14 16 L2 30 Z" fill="#e2b9aa" stroke="#5e8760" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M46 16 L14 16 L18 22 Z" fill="#dfb5a6" stroke="#5e8760" stroke-width="2" stroke-linejoin="round"/></svg>';
       function renderPill() {
         if (!started()) return;
         pill.classList.remove('hidden');
         pill.classList.add('flex');
         const c = `💗 ${Math.min(state.cuori.length, HEARTS_TOTAL)}/${HEARTS_TOTAL}`;
         const l = `✨ ${Math.min(state.lucciole, FIREFLIES_TOTAL)}/${FIREFLIES_TOTAL}`;
-        const a = `✉️ ${state.aereo ? '1' : '0'}/1`;
-        pill.textContent = state.finale ? `🌳 ${c} · ${l} · ${a}` : `${c} · ${l} · ${a}`;
+        const a = `${PILL_AEREO} ${state.aereo ? '1' : '0'}/1`;
+        pill.innerHTML = '<span>' + (state.finale ? `🌳 ${c} · ${l} · ${a}` : `${c} · ${l} · ${a}`) + '</span>';
       }
       // Toccando il contatore si apre l'elenco dei biglietti già trovati,
       // così chi ne chiude uno per sbaglio può rileggerlo
@@ -4777,7 +4795,7 @@
       }
       pill.addEventListener('click', (e) => {
         e.stopPropagation();
-        showNote(TESTI_SORPRESE.progresso, pill.textContent, nextHint(), bigliettiTrovati());
+        showNote(TESTI_SORPRESE.progresso, { html: pill.innerHTML }, nextHint(), bigliettiTrovati());
       });
 
       // --- A. Cuori nascosti ---
@@ -4869,12 +4887,11 @@
             { duration: 700, easing: 'ease-in-out' });
           piroetta.onfinish = piroetta.oncancel = () => { piroetta = null; };
         }
+        // Gli aeroplanini che volano fanno solo una piroetta: il biglietto
+        // è in quello incastrato nell'albero della copertina
         function prendiAereo() {
           ingoiaProssimoClick();
-          if (state.aereo) { piroettaAereo(); return; }
-          planeEl.classList.remove('catchable');
-          planeEl.style.opacity = '0';
-          planeCaught();
+          piroettaAereo();
         }
         // Conta solo un tocco vero, non lo scorrimento della pagina: il dito
         // deve appoggiarsi e alzarsi quasi nello stesso punto (max 12 px) e
@@ -4900,13 +4917,74 @@
           if (tocco && e.pointerId === tocco.id) tocco = null;
         }, true);
       }
-      // Con "riduci movimento" l'aeroplanino non vola: aspetta fermo in fondo alla pagina
-      const staticPlane = document.getElementById('static-paper-plane');
-      if (staticPlane && reduceMotion) {
-        staticPlane.classList.remove('hidden');
-        staticPlane.classList.add('flex');
-        staticPlane.addEventListener('click', (e) => { e.stopPropagation(); planeCaught(); });
-      }
+      // --- F. Aeroplanino incastrato nell'albero ---
+      // L'aereo dell'animazione di apertura finisce tra le foglie della quercia
+      // di destra e resta lì, agitandosi ogni tanto. Toccandolo si apre il
+      // biglietto; dopo smette di agitarsi ma si può ritoccare per rileggerlo.
+      // Con "riduci movimento" compare subito, fermo.
+      (function aereoAlbero() {
+        const hero = document.getElementById('hero');
+        const svg = hero && hero.querySelector('svg');
+        if (!hero || !svg) return;
+        const ANG = -32, SCALA = 1.1;
+        // punti dentro la chioma destra (coordinate del disegno), dal più
+        // interno al più vicino al centro: si usa il primo che sta sullo schermo
+        // e non finisce sotto la barra in alto
+        const XS = [1060, 1000, 940, 880, 850], YS = [130, 170, 210];
+        function punto() {
+          const m = svg.getScreenCTM();
+          const head = document.querySelector('header');
+          const minY = (head ? head.getBoundingClientRect().bottom : 70) + 30;
+          let best = null;
+          for (const y of YS) for (const x of XS) {
+            const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+            const s = pt.matrixTransform(m);
+            const ok = s.x <= window.innerWidth - 38 && s.y >= minY;
+            if (ok || !best) best = { x: s.x, y: s.y, ang: ANG, scala: SCALA };
+            if (ok) return best;
+          }
+          return best;
+        }
+        let el = null;
+        function posiziona() {
+          if (!el) return;
+          const p = punto(), r = hero.getBoundingClientRect();
+          el.style.left = (p.x - r.left - 24) + 'px';
+          el.style.top = (p.y - r.top - 16) + 'px';
+          el.style.transform = `rotate(${ANG}deg) scale(${SCALA})`;
+        }
+        function mostra() {
+          if (el) return;
+          el = document.createElement('button');
+          el.type = 'button';
+          el.id = 'aereo-albero';
+          el.setAttribute('aria-label', 'Un aeroplanino di carta incastrato nell\'albero: toccalo per leggere il suo biglietto');
+          el.innerHTML =
+            '<svg class="aa-aereo" viewBox="0 0 48 32" width="48" height="32" aria-hidden="true">' +
+            '<path d="M46 16 L2 2 L14 16 Z" fill="#fcfaf5" stroke="#5e8760" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M46 16 L14 16 L2 30 Z" fill="#edd5cc" stroke="#5e8760" stroke-width="1.2" stroke-linejoin="round"/>' +
+            '<path d="M46 16 L14 16 L18 22 Z" fill="#dfb5a6" stroke="#5e8760" stroke-width=".9" stroke-linejoin="round"/></svg>' +
+            // tre foglioline di quercia sopra la punta: sembra infilato tra i rami
+            '<svg class="aa-foglie" viewBox="0 0 30 40" aria-hidden="true">' +
+            '<path d="M10 4 C20 2 27 10 24 18 C18 18 11 13 10 4 Z" fill="#6f9671"/>' +
+            '<path d="M6 22 C10 13 22 13 27 20 C22 27 11 28 6 22 Z" fill="#557c57"/>' +
+            '<path d="M12 36 C11 28 19 24 25 27 C24 34 18 38 12 36 Z" fill="#84aa86"/></svg>';
+          hero.appendChild(el);
+          posiziona();
+          if (reduceMotion) el.querySelector('.aa-aereo').style.animation = 'none';
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!state.aereo) el.classList.add('letto');
+            planeCaught();
+          });
+        }
+        window.addEventListener('resize', posiziona);
+        // l'animazione di apertura chiede il punto (per atterrarci) e poi lo fa comparire
+        window.aereoAlbero = { punto, mostra };
+        window.addEventListener('intro-finita', mostra);
+        if (reduceMotion) mostra();
+        setTimeout(mostra, 9000); // riserva, se l'animazione non è partita
+      })();
 
       renderPill();
     })();
@@ -4915,6 +4993,6 @@
   <!-- Animazione di apertura (aeroplanino), solo alla prima visita -->
   <!-- il numero dopo ?v= va cambiato a ogni modifica di intro.js, cosi' i telefoni non usano la copia vecchia -->
   <script src="manichini.js?v=5" defer></script>
-  <script src="intro.js?v=6" onerror="window.togliCopertura &amp;&amp; window.togliCopertura()"></script>
+  <script src="intro.js?v=7" onerror="window.togliCopertura &amp;&amp; window.togliCopertura()"></script>
 </body>
 </html>
