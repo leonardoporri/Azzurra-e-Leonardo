@@ -349,16 +349,18 @@
     #aereo-invito.on .ai-freccia .tratto { animation: aiTraccia .8s .4s ease-out forwards; }
     #aereo-invito .ai-freccia .punta { opacity: 0; }
     #aereo-invito.on .ai-freccia .punta { animation: aiAppare .2s 1.1s forwards; }
-    #aereo-invito .ai-busta { animation: aiSporge 1.3s ease-in-out infinite; transform-origin: 80% 50%; }
+    #aereo-albero .aa-aereo { overflow: visible; }
+    #aereo-albero .aa-busta { transform-box: fill-box; transform-origin: 85% 50%; animation: aiSporge 1.3s ease-in-out infinite; }
+    #aereo-albero .aa-busta-via { transition: opacity .35s ease; opacity: 0; }
     body.night-mode #aereo-invito .ai-cartello { background: rgba(19, 39, 25, .96); border-color: #c9a94f; color: #f6d98b; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
     body.night-mode #aereo-invito .ai-freccia path { stroke: #f6d98b; }
     @keyframes aiPop { from { transform: scale(0); } to { transform: scale(1); } }
     @keyframes aiDondola { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
     @keyframes aiTraccia { to { stroke-dashoffset: 0; } }
     @keyframes aiAppare { to { opacity: 1; } }
-    @keyframes aiSporge { 0%, 100% { transform: rotate(-14deg) translateX(0); } 50% { transform: rotate(-6deg) translateX(-3px); } }
+    @keyframes aiSporge { 0%, 100% { transform: rotate(0deg) translateX(0); } 50% { transform: rotate(7deg) translateX(-2.5px); } }
     @media (prefers-reduced-motion: reduce) {
-      #aereo-invito, #aereo-invito * { animation: none !important; transition: none !important; }
+      #aereo-invito, #aereo-invito *, #aereo-albero .aa-busta { animation: none !important; transition: none !important; }
       #aereo-invito .ai-freccia .tratto { stroke-dashoffset: 0; }
       #aereo-invito .ai-freccia .punta { opacity: 1; }
     }
@@ -5027,18 +5029,22 @@
         // striscia libera tra la barra in alto e la data), freccia arrotolata
         // che scende sull'aereo e busta che sporge dall'aereo. Le misure sono
         // dal centro dell'aereo; il cartellino non esce dallo schermo.
-        let cartello = null;
+        let cartello = null, busta = null;
         function creaInvito() {
           const NS = 'http://www.w3.org/2000/svg';
           invito = document.createElement('div');
           invito.id = 'aereo-invito';
           invito.setAttribute('aria-hidden', 'true');
-          const busta = document.createElementNS(NS, 'svg');
-          busta.setAttribute('class', 'ai-busta'); busta.setAttribute('width', '26'); busta.setAttribute('height', '18'); busta.setAttribute('viewBox', '0 0 26 18');
-          busta.innerHTML = '<rect x="1" y="1" width="24" height="16" rx="1.5" fill="#fffaf0" stroke="#ba735f" stroke-width="1"/>' +
-            '<path d="M1 1 L13 10 L25 1" fill="none" stroke="#ba735f" stroke-width="1"/>' +
-            '<path d="M13 13.2 C 9 10.4, 10.2 7.4, 13 9.4 C 15.8 7.4, 17 10.4, 13 13.2 Z" fill="#d98b7a"/>';
-          busta.dataset.dx = -35; busta.dataset.dy = -1;
+          // la busta sta DENTRO il disegno dell'aereo (dietro le ali, sporge
+          // dalla coda): così segue ogni suo movimento (scatti, ondeggio, fruscio)
+          const aereoSvg = el.querySelector('.aa-aereo');
+          busta = document.createElementNS(NS, 'g');
+          busta.setAttribute('transform', 'translate(3.5 11.5) rotate(18)');
+          busta.innerHTML = '<g class="aa-busta">' +
+            '<rect x="-11" y="-7.3" width="22" height="14.6" rx="1.4" fill="#fffaf0" stroke="#ba735f" stroke-width=".9"/>' +
+            '<path d="M-11 -7.3 L0 1 L11 -7.3" fill="none" stroke="#ba735f" stroke-width=".9"/>' +
+            '<path d="M0 4.6 C -3.7 2, -2.6 -.7, 0 1.1 C 2.6 -.7, 3.7 2, 0 4.6 Z" fill="#d98b7a"/></g>';
+          aereoSvg.insertBefore(busta, aereoSvg.firstChild);
           const fr = document.createElementNS(NS, 'svg');
           fr.setAttribute('class', 'ai-freccia'); fr.setAttribute('width', '34'); fr.setAttribute('height', '34'); fr.setAttribute('viewBox', '0 0 34 34');
           fr.innerHTML = '<path class="tratto" d="M3 4 C 12 2, 18 6, 16 13 C 14 19, 7 16, 10 11 C 13 6, 23 10, 27 25"/>' +
@@ -5047,7 +5053,7 @@
           cartello = document.createElement('div');
           cartello.className = 'ai-cartello';
           cartello.textContent = 'Cliccami!';
-          [fr, busta, cartello].forEach(n => invito.appendChild(n));
+          [fr, cartello].forEach(n => invito.appendChild(n));
           hero.appendChild(invito);
           setTimeout(() => invito && invito.classList.add('on'), reduceMotion ? 0 : 900);
         }
@@ -5082,6 +5088,7 @@
         function togliInvito() {
           if (!invito) return;
           const v = invito; invito = null;
+          if (busta) { const bu = busta; busta = null; bu.classList.add('aa-busta-via'); setTimeout(() => bu.remove(), 400); }
           v.classList.add('via');
           setTimeout(() => v.remove(), 450);
         }
