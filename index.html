@@ -1044,7 +1044,7 @@
                 <span class="text-xs text-salvia-700 font-medium block">Chiesa di San Giuseppe Lavoratore, Latina</span>
               </div>
             </div>
-            <div class="order-first md:order-none my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
+            <div data-tondo="chiesa" role="button" tabindex="0" aria-label="Rito religioso: tocca per far suonare le campane" data-suono-proprio class="order-first md:order-none my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 21h20"/>
                 <path d="M4 21V8.5l3-3v15.5"/>
@@ -1062,7 +1062,7 @@
           <!-- 2. Bosco di Querce -->
           <div class="relative flex flex-col md:flex-row items-center">
             <div class="hidden md:block flex-1 md:w-1/2 md:pr-12"></div>
-            <div class="my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
+            <div data-tondo="albero" role="button" tabindex="0" aria-label="Benvenuto nel bosco: tocca per far cadere le foglie" data-suono-proprio class="my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 21h18"/>
                 <path d="M12 21v-6"/>
@@ -1092,7 +1092,7 @@
                 <span class="text-xs text-salvia-700 font-medium block">Menu gourmet e musica per tutti</span>
               </div>
             </div>
-            <div class="order-first md:order-none my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
+            <div data-tondo="musica" role="button" tabindex="0" aria-label="Food truck e musica: tocca per far volare le note" data-suono-proprio class="order-first md:order-none my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
             </div>
             <div class="hidden md:block flex-1 md:w-1/2 md:pl-12"></div>
@@ -1101,7 +1101,7 @@
           <!-- 4. Taglio Torta & Brindisi Finale -->
           <div class="relative flex flex-col md:flex-row items-center">
             <div class="hidden md:block flex-1 md:w-1/2 md:pr-12"></div>
-            <div class="my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
+            <div data-tondo="torta" role="button" tabindex="0" aria-label="Taglio della torta: tocca per accendere la candelina" data-suono-proprio class="my-4 md:my-0 w-12 h-12 rounded-full bg-salvia-500 text-white flex items-center justify-center z-10 shadow-md border-4 border-white transition-transform duration-300 hover:scale-110">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 21h18"/>
                 <path d="M5 21v-4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v4z"/>
@@ -5138,6 +5138,7 @@
   <!-- Animazione di apertura (aeroplanino), solo alla prima visita -->
   <!-- il numero dopo ?v= va cambiato a ogni modifica di intro.js, cosi' i telefoni non usano la copia vecchia -->
   <script src="manichini.js?v=5" defer></script>
+  <script src="tondi.js?v=1" defer></script><!-- tondi verdi del Programma: cambiare ?v= a ogni modifica -->
   <script src="intro.js?v=7" onerror="window.togliCopertura &amp;&amp; window.togliCopertura()"></script>
 </body>
 </html>
